@@ -1,0 +1,6 @@
+@Remo.Order.Api_HostAddress = http://localhost:5048
+
+GET {{Remo.Order.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

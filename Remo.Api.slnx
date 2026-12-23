@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Remo.Api/Remo.Api.csproj" />
+    <Project Path="Remo.Order.Api/Remo.Order.Api.csproj" />
+    <Project Path="Remo.Restaurant.Api/Remo.Restaurant.Api.csproj" />
+    <Project Path="Remo.Shared/Remo.Shared.csproj" Id="3c821c22-ec8b-4277-b824-b1120e23ff49" />
+  </Folder>
+</Solution>
