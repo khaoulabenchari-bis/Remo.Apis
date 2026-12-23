@@ -1,7 +1,19 @@
+using Remo.Order.Api.Services;
+using Remo.Shared;
+using Azure.Messaging.ServiceBus;
+using System.ComponentModel.DataAnnotations;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddSingleton(_ =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("ServiceBus")
+        ?? throw new InvalidOperationException("ConnectionStrings:ServiceBus is not configured.");
+    return new ServiceBusClient(connectionString);
+});
+builder.Services.AddSingleton<IQueueService, QueueService>();
+builder.Services.AddSingleton<IOrderService, OrderService>();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -13,6 +25,22 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapPost("/orders", async (OrderModel order, IOrderService orderService, CancellationToken ct) =>
+{
+    var results = new List<ValidationResult>();
+    if (!Validator.TryValidateObject(order, new ValidationContext(order), results, validateAllProperties: true))
+    {
+        return Results.ValidationProblem(
+            results.ToDictionary(r => r.MemberNames.FirstOrDefault() ?? "order", r => new[] { r.ErrorMessage ?? "Invalid value" }));
+    }
+
+    await orderService.SendOrderAsync(order, ct);
+    return Results.Accepted(value: order);
+})
+.WithName("CreateOrder")
+.Produces<OrderModel>(StatusCodes.Status202Accepted)
+.ProducesValidationProblem();
 
 var summaries = new[]
 {

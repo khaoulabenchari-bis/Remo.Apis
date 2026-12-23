@@ -1,4 +1,15 @@
+using Azure.Messaging.ServiceBus;
+using Remo.Restaurant.Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton(_ =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("ServiceBus")
+        ?? throw new InvalidOperationException("ConnectionStrings:ServiceBus is not configured.");
+    return new ServiceBusClient(connectionString);
+});
+builder.Services.AddHostedService<OrderProcessor>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

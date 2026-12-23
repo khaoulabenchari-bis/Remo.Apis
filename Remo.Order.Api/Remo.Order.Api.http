@@ -4,3 +4,14 @@ GET {{Remo.Order.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST {{Remo.Order.Api_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Burger menu",
+  "price": 12.5
+}
+
+###
